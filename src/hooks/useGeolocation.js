@@ -1,0 +1,2 @@
+import {useState} from 'react';
+export function useGeolocation(){const [location,setLocation]=useState(null),[error,setError]=useState('');const detect=()=>new Promise((resolve,reject)=>{if(!navigator.geolocation){const e=new Error('Geolocation is not supported.');setError(e.message);reject(e);return}navigator.geolocation.getCurrentPosition(p=>{const point={lat:p.coords.latitude,lng:p.coords.longitude};setLocation(point);setError('');resolve(point)},e=>{setError(e.message);reject(e)},{enableHighAccuracy:true,timeout:10000})});return {location,error,detect}}
