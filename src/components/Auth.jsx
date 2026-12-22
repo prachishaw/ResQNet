@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { supabase } from '../supabase';
 import {
@@ -33,46 +34,25 @@ export default function Auth() {
           email,
           password,
           options: {
-            data: { full_name: name }
+            data: {
+              full_name: name,
+              role: selectedRole
+            }
           }
         });
 
         if (error) throw error;
 
         setMessage(
-          'Registration successful. Your account will be created as a Requester. Check your email if confirmation is enabled.'
+          'Registration successful! Check your email if confirmation is enabled.'
         );
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { error } = await supabase.auth.signInWithPassword({
           email,
           password
         });
 
         if (error) throw error;
-
-        // Fetch the actual role assigned to this account.
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', data.user.id)
-          .single();
-
-        if (profileError || !profile) {
-          await supabase.auth.signOut();
-          throw new Error('Could not verify your account role. Please try again.');
-        }
-
-        // Compare the selected role with the database role.
-        if (profile.role !== selectedRole) {
-          await supabase.auth.signOut();
-
-          const roleName =
-            profile.role.charAt(0).toUpperCase() + profile.role.slice(1);
-
-          throw new Error(
-            `This account is registered as ${roleName}. Please select the correct role.`
-          );
-        }
       }
     } catch (error) {
       setMessage(error.message);
@@ -96,37 +76,36 @@ export default function Auth() {
         </h2>
 
         <form onSubmit={handleSubmit}>
-          {mode === 'login' && (
-            <label>
-              Login as
-              <div className="auth-input">
-                <Users size={18} />
-                <select
-                  value={selectedRole}
-                  onChange={e => setSelectedRole(e.target.value)}
-                  required
-                >
-                  <option value="requester">Requester</option>
-                  <option value="volunteer">Volunteer</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
-            </label>
-          )}
-
           {mode === 'register' && (
-            <label>
-              Full name
-              <div className="auth-input">
-                <User size={18} />
-                <input
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  placeholder="Your name"
-                  required
-                />
-              </div>
-            </label>
+            <>
+              <label>
+                Full name
+                <div className="auth-input">
+                  <User size={18} />
+                  <input
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    placeholder="Your name"
+                    required
+                  />
+                </div>
+              </label>
+
+              <label>
+                Register as
+                <div className="auth-input">
+                  <Users size={18} />
+                  <select
+                    value={selectedRole}
+                    onChange={e => setSelectedRole(e.target.value)}
+                    required
+                  >
+                    <option value="requester">Requester</option>
+                    <option value="volunteer">Volunteer</option>
+                  </select>
+                </div>
+              </label>
+            </>
           )}
 
           <label>
