@@ -7,6 +7,21 @@ const severityFor=c=>c==='Fire'||c==='Accident'?'High':c==='Medical Assistance'?
 const tips={'Medical Assistance':['Keep the person comfortable and monitor their condition.','Do not give food, drink or medication unless directed by a professional.','Contact emergency medical services for urgent symptoms.'],'Accident':['Keep a safe distance from traffic and hazards.','Do not move an injured person unless there is immediate danger.','Share the exact location with emergency services.'],'Fire':['Move away from smoke and flames immediately.','Do not use lifts during a fire.','Call the fire service from a safe location.'],'Rescue':['Do not enter unstable structures or hazardous areas.','Keep access routes clear for trained responders.','Share hazards and last-known location.'],'Lost Person':['Share last-known location and a recent description.','Preserve relevant messages or contact details.','Contact local authorities if someone may be at risk.'],'General Emergency':['Move to a safer location if possible.','Avoid creating additional risks for yourself or others.','Contact the appropriate professional service.']};
 function App({ user, profile }) {
  const role = profile.role.charAt(0).toUpperCase() + profile.role.slice(1);
+ const currentHour = new Date().getHours();
+
+ const greeting =
+  currentHour < 12
+    ? 'Good morning'
+    : currentHour < 17
+    ? 'Good afternoon'
+    : 'Good evening';
+
+ const displayName =
+  profile?.full_name ||
+  user?.user_metadata?.full_name ||
+  'User';
+
+ const userInitial = displayName.charAt(0).toUpperCase();
  const [page,setPage]=useState('Overview'),[requests,setRequests]=useLocalStorage('rq_requests',initialRequests),[volunteers,setVolunteers]=useLocalStorage('rq_volunteers',initialVolunteers),[theme,setTheme]=useLocalStorage('rq_theme','dark'),[availability,setAvailability]=useLocalStorage('rq_available',true);
  const [query,setQuery]=useState(''),[toast,setToast]=useState(''),[palette,setPalette]=useState(false),[drawer,setDrawer]=useState(false),[showRequest,setShowRequest]=useState(false),[step,setStep]=useState(0),[selected,setSelected]=useState(null),[showTips,setShowTips]=useState(false),[showNotices,setShowNotices]=useState(false),[sound,setSound]=useLocalStorage('rq_sound',false),[holding,setHolding]=useState(false),[holdProgress,setHoldProgress]=useState(0),[form,setForm]=useState({category:categories[0],description:'',location:'',priority:'Medium',lat:22.5726,lng:88.3639,accuracy:null,plusCode:'',landmark:'',highway:'',locationSource:'manual'}),[offlineQueue,setOfflineQueue]=useLocalStorage('rq_queue',[]),[expandedMatch,setExpandedMatch]=useState(''),[photoPreview,setPhotoPreview]=useState(''),[photoName,setPhotoName]=useState(''),[blurEvidence,setBlurEvidence]=useState(false);const logoTap=React.useRef({count:0,at:0});
  const online=useOnlineStatus();
@@ -293,8 +308,12 @@ function App({ user, profile }) {
 >
   <Bell size={18}/>
   {notifications.some(n => !n.is_read) && <i/>}
-</button><button className="icon-button" title="Toggle theme" onClick={toggleTheme}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button><div className="avatar small">P</div></div></header>
-  <div className="content"><div className="page-head"><div><div className="eyebrow">{role==='Admin'?'OPERATIONS CENTRE':role==='Volunteer'?'VOLUNTEER NETWORK':'COMMUNITY DASHBOARD'}</div><h1>{page==='Overview'?<>Good evening, <em>Prachi.</em></>:page}</h1><p>{page==='Overview'?'A clearer view of community activity, requests and available support.':'Manage activity and stay connected with your community.'}</p></div><div className="head-actions"><button className="btn secondary" onClick={openPalette}><Command size={15}/> Quick actions <kbd>⌘ K</kbd></button>{role==='Requester'&&<><button className="btn secondary" onClick={()=>{window.history.pushState({},'', '/report');setShowRequest(true)}}><MapPin size={15}/> Bystander report</button><button className="btn primary" onClick={()=>setShowRequest(true)}><Plus size={17}/> New request</button></>}</div></div>
+</button><button className="icon-button" title="Toggle theme" onClick={toggleTheme}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button><div className="avatar small">{userInitial}</div></div></header>
+  <div className="content"><div className="page-head"><div><div className="eyebrow">{role==='Admin'?'OPERATIONS CENTRE':role==='Volunteer'?'VOLUNTEER NETWORK':'COMMUNITY DASHBOARD'}</div><h1>
+  {page === 'Overview' ? (
+    <>{greeting}, <em>{displayName}.</em></>
+  ) : page}
+</h1><p>{page==='Overview'?'A clearer view of community activity, requests and available support.':'Manage activity and stay connected with your community.'}</p></div><div className="head-actions"><button className="btn secondary" onClick={openPalette}><Command size={15}/> Quick actions <kbd>⌘ K</kbd></button>{role==='Requester'&&<><button className="btn secondary" onClick={()=>{window.history.pushState({},'', '/report');setShowRequest(true)}}><MapPin size={15}/> Bystander report</button><button className="btn primary" onClick={()=>setShowRequest(true)}><Plus size={17}/> New request</button></>}</div></div>
   {page==='Overview'&&<>
    <section className="hero-card"><div className="hero-particles">{Array.from({length:14},(_,i)=><i key={i}/>)}</div><div className="hero-copy"><div className="hero-tag"><span className="live-dot"/> COMMUNITY NETWORK · DEMO</div><h2>When communities connect,<br/><em>help moves forward.</em></h2><p>One place to raise a request, find nearby volunteers and follow each step.</p><div className="hero-actions"><button className="btn primary" onClick={()=>role==='Requester'?setShowRequest(true):setPage('Available Requests')}>{role==='Requester'?'Request assistance':'Explore requests'} <ArrowUpRight size={16}/></button><button className="btn glass" onClick={()=>setPage(role==='Admin'?'Emergency Requests':'Nearby Services')}>Explore network</button></div></div><div className="hero-orbit"><div className="orbit o1"/><div className="orbit o2"/><div className="orbit-core"><HeartHandshake size={44}/></div><span className="orbit-pin p1"><Siren size={15}/></span><span className="orbit-pin p2"><Users size={15}/></span><span className="orbit-pin p3"><MapPin size={15}/></span></div></section>
    <div className="stats-grid">{stats.map(([label,value,Icon],i)=><Card className="stat-card" key={label}><div className="stat-top"><span>{label}</span><i><Icon size={17}/></i></div><b className="stat-value">{value}</b><small>{i===3&&role==='Requester'?'Status of local demo': 'Illustrative prototype data'}</small></Card>)}</div>
